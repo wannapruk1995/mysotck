@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ตรวจนับอุปกรณ์ กฟส.วังจันทร์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1a7a52;--green-lt:#e8f5ee;--green-mid:#2ea86e;
+  --amber:#b45309;--amber-lt:#fef3c7;
+  --red:#b91c1c;--red-lt:#fee2e2;
+  --blue:#1a56db;--blue-lt:#e8f0fe;
+  --g50:#f8f9fa;--g100:#f1f3f4;--g200:#e8eaed;
+  --g400:#9aa0a6;--g600:#5f6368;--g800:#3c4043;--g900:#202124;
+  --white:#fff;--r:12px;
+  --shadow:0 1px 4px rgba(0,0,0,.10);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{font-family:'Sarabun',sans-serif;font-size:14px;background:var(--g50);color:var(--g900);overflow-x:hidden}
+input,button,select,textarea{font-family:inherit}
+
+/* ── Header ── */
+.hdr{
+  background:var(--green);
+  padding:12px 16px 10px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+.hdr-brand{display:flex;align-items:center;gap:10px}
+.hdr-icon{font-size:22px;line-height:1}
+.hdr-title{font-size:15px;font-weight:700;color:#fff}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,.7);margin-top:1px}
+.hdr-date{background:rgba(255,255,255,.18);border:none;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:600;color:#fff;cursor:pointer;-webkit-appearance:none}
+
+/* ── Bottom Tab Bar (mobile) ── */
+.bottom-tabs{
+  position:fixed;bottom:0;left:0;right:0;
+  background:var(--white);
+  border-top:1px solid var(--g200);
+  display:flex;
+  padding-bottom:var(--safe-bottom);
+  z-index:100;
+  box-shadow:0 -2px 8px rgba(0,0,0,.08);
+}
+.btab{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:8px 4px 6px;cursor:pointer;
+  font-size:10px;font-weight:600;color:var(--g400);
+  transition:color .15s;gap:3px;
+  border:none;background:transparent;
+}
+.btab.active{color:var(--green)}
+.btab-icon{font-size:20px;line-height:1}
+
+/* ── Page ── */
+.page{display:none;padding:14px 14px 80px}
+.page.active{display:block}
+
+/* ── Section card ── */
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.card-body{padding:14px}
+
+/* ── Round selector ── */
+.round-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.round-btn{
+  padding:12px 8px;border-radius:10px;border:2px solid var(--g200);
+  background:var(--white);color:var(--g600);cursor:pointer;
+  font-size:13px;font-weight:600;text-align:center;line-height:1.4;
+  transition:all .15s;
+}
+.round-btn .rb-icon{font-size:22px;display:block;margin-bottom:4px}
+.round-btn.active{background:var(--green);color:#fff;border-color:var(--green);box-shadow:0 2px 8px rgba(26,122,82,.3)}
+
+/* ── Name selector ── */
+.name-section{margin-bottom:12px}
+.name-label{font-size:12px;font-weight:700;color:var(--g600);margin-bottom:6px;display:block}
+.name-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.name-btn{
+  padding:10px 8px;border-radius:10px;border:1.5px solid var(--g200);
+  background:var(--white);color:var(--g800);cursor:pointer;
+  font-size:12px;font-weight:600;text-align:center;
+  transition:all .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.name-btn.active-out{background:var(--blue-lt);color:var(--blue);border-color:var(--blue)}
+.name-btn.active-in{background:var(--green-lt);color:var(--green);border-color:var(--green)}
+.name-role-badge{
+  display:inline-block;font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:4px;margin-left:3px;vertical-align:middle;
+}
+.role-out{background:var(--blue-lt);color:var(--blue)}
+.role-in{background:var(--green-lt);color:var(--green)}
+
+/* ── Stat row ── */
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.stat-card{background:var(--white);border-radius:10px;padding:10px 6px;text-align:center;box-shadow:var(--shadow)}
+.stat-lbl{font-size:9px;color:var(--g400);margin-bottom:3px;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.stat-val{font-size:20px;font-weight:700;line-height:1}
+.sv-green{color:var(--green)}.sv-amber{color:var(--amber)}.sv-red{color:var(--red)}
+
+/* ── Alert ── */
+.alert{background:var(--red-lt);border-left:4px solid var(--red);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--red);margin-bottom:10px;font-weight:600}
+
+/* ── Item list (mobile cards) ── */
+.item-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.item-card{
+  background:var(--white);border-radius:10px;padding:10px 12px;
+  box-shadow:var(--shadow);border-left:4px solid transparent;
+  display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;
+}
+.item-card.ic-low{border-left-color:var(--amber);background:#fffdf5}
+.item-card.ic-out{border-left-color:var(--red);background:#fff8f8}
+.item-name{font-size:13px;font-weight:600;color:var(--g900);margin-bottom:2px;line-height:1.3}
+.item-unit{font-size:11px;color:var(--g400)}
+.item-meta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.item-stat{font-size:11px;display:flex;align-items:center;gap:3px}
+.item-stat span{font-weight:700}
+.qty-ctrl{display:flex;flex-direction:column;align-items:center;gap:4px}
+.qty-btn{
+  width:36px;height:36px;border-radius:10px;border:1.5px solid var(--g200);
+  background:var(--white);cursor:pointer;font-size:20px;font-weight:700;
+  color:var(--g800);display:flex;align-items:center;justify-content:center;
+  transition:all .1s;flex-shrink:0;
+}
+.qty-btn:active{transform:scale(.9);background:var(--g100)}
+.qty-btn.minus:active{background:var(--red-lt)}
+.qty-btn.plus:active{background:var(--green-lt)}
+.qty-display{
+  min-width:36px;text-align:center;font-size:18px;font-weight:700;
+  line-height:1;color:var(--g900);
+}
+.qty-display.used{color:var(--red)}
+.rem-badge{
+  font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px;
+}
+.rb-ok{background:var(--green-lt);color:var(--green)}
+.rb-low{background:var(--amber-lt);color:var(--amber)}
+.rb-out{background:var(--red-lt);color:var(--red)}
+.need-tag{background:var(--amber-lt);color:var(--amber);font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+.need-tag-out{background:var(--red-lt);color:var(--red);font-size:11px;font-weight:700;padding:2px 7px;border-radius:6px}
+
+/* Note input inline */
+.note-row{margin-top:6px;display:flex;align-items:center;gap:6px}
+.note-inp{
+  flex:1;font-size:12px;padding:5px 8px;
+  border:1px solid var(--g200);border-radius:7px;color:var(--g900);
+  background:var(--g50);
+}
+.note-inp:focus{outline:none;border-color:var(--green-mid);background:var(--white)}
+
+/* ── Save button (FAB style) ── */
+.save-fab{
+  position:fixed;bottom:calc(62px + var(--safe-bottom) + 12px);right:16px;
+  background:var(--green);color:#fff;border:none;border-radius:16px;
+  padding:14px 20px;font-size:14px;font-weight:700;
+  box-shadow:0 4px 16px rgba(26,122,82,.4);cursor:pointer;
+  display:flex;align-items:center;gap:6px;z-index:99;
+  transition:all .15s;
+}
+.save-fab:active{transform:scale(.96)}
+
+/* ── Summary cards ── */
+.sum-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
+.sum-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.sum-item{padding:8px 0;border-bottom:1px solid var(--g100);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.sum-item:last-child{border-bottom:none}
+.sum-name{font-size:12px;color:var(--g700);flex:1;min-width:120px}
+.sum-detail{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sum-orig{font-size:11px;color:var(--g400)}
+.sum-used{font-size:12px;font-weight:700;color:var(--red)}
+.sum-need{font-weight:700;padding:3px 9px;border-radius:6px;font-size:12px}
+.need-out{background:var(--red-lt);color:var(--red)}
+.need-low{background:var(--amber-lt);color:var(--amber)}
+
+/* ── History ── */
+.hist-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
+.hist-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.hist-date{font-weight:700;font-size:14px}
+.hist-ck{font-size:11px;color:var(--g400);margin-top:2px}
+.rb-day{background:var(--blue-lt);color:var(--blue);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.rb-night{background:#f3f0ff;color:#6d28d9;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.hist-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
+.hs{background:var(--g50);border-radius:8px;padding:8px;text-align:center}
+.hs-num{font-size:18px;font-weight:700}
+.hs-lbl{font-size:10px;color:var(--g400);margin-top:2px}
+.hist-actions{display:flex;gap:6px}
+
+/* ── Items page ── */
+.items-list{display:flex;flex-direction:column;gap:6px}
+.items-row{background:var(--white);border-radius:10px;box-shadow:var(--shadow);padding:10px 12px;display:flex;align-items:center;gap:10px}
+.items-num{font-size:11px;color:var(--g400);min-width:20px;text-align:center}
+.items-info{flex:1}
+.items-name{font-size:13px;font-weight:600}
+.items-sub{font-size:11px;color:var(--g400);margin-top:1px}
+.items-actions{display:flex;gap:6px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:4px;padding:8px 14px;font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;border:1.5px solid var(--g200);background:var(--white);color:var(--g800);transition:all .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:7px}
+.btn-danger{color:var(--red);border-color:var(--g200)}
+.btn-danger:active{background:var(--red-lt)}
+.toolbar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+
+/* ── Modal ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:20px 20px 0 0;padding:20px 20px calc(20px + var(--safe-bottom));width:100%;max-width:500px;box-shadow:0 -4px 32px rgba(0,0,0,.15);animation:slideUp .25s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--g200);border-radius:2px;margin:0 auto 16px}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:16px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;color:var(--g600);margin-bottom:5px;font-weight:600}
+.form-group input{width:100%;border:1.5px solid var(--g200);border-radius:10px;padding:11px 12px;font-size:15px;color:var(--g900);font-family:'Sarabun',sans-serif}
+.form-group input:focus{outline:none;border-color:var(--green-mid)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-footer{display:flex;gap:8px;margin-top:16px}
+.modal-footer .btn{flex:1;justify-content:center;padding:12px}
+
+/* ── Empty ── */
+.empty{padding:32px;text-align:center;color:var(--g400);font-size:13px}
+.empty-icon{font-size:36px;margin-bottom:8px}
+
+/* ── PRINT ── */
+@media print{
+  @page{
+    size:A4 landscape;
+    margin:6mm 7mm;
+  }
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{font-family:'Sarabun',sans-serif;font-size:8px;background:#fff;color:#000}
+  .hdr,.bottom-tabs,.page,.save-fab,.modal-overlay{display:none!important}
+  #print-area{display:block!important}
+
+  /* หัวกระดาษ */
+  .print-header{text-align:center;margin-bottom:3px;line-height:1.2}
+  .print-header h2{font-size:11px;font-weight:700;margin-bottom:1px}
+  .print-header p{font-size:7.5px;color:#555}
+
+  /* แถบข้อมูลรอบ */
+  .print-meta{
+    display:flex;justify-content:space-between;
+    margin-bottom:3px;font-size:8px;
+    border:0.5px solid #aaa;padding:3px 7px;
+    border-radius:3px;background:#f5faf7;
+  }
+
+  /* ตาราง — ปรับให้พอดี 67 แถวใน A4 landscape */
+  .print-table{width:100%;border-collapse:collapse;font-size:7.5px;table-layout:fixed}
+  .print-table th{
+    background:#1a7a52;color:#fff;
+    padding:3px 4px;text-align:center;
+    font-weight:700;font-size:7.5px;
+    border:0.5px solid #155e42;
+    white-space:nowrap;
+  }
+  .print-table th.tl{text-align:left}
+  .print-table td{
+    padding:1.8px 4px;
+    border:0.5px solid #ddd;
+    vertical-align:middle;
+    line-height:1.2;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+  }
+  .print-table td.tc{text-align:center}
+  .print-table td.tn{text-align:center;color:#888;font-size:7px}
+  .print-table tr:nth-child(even) td{background:#f5faf7}
+  .print-table tr.p-low td{background:#fffbf0!important}
+  .print-table tr.p-out td{background:#fff5f5!important}
+
+  /* กำหนดความกว้างแต่ละ column ให้พอดี landscape */
+  .print-table col.c-no   {width:22px}
+  .print-table col.c-name {width:auto}
+  .print-table col.c-unit {width:46px}
+  .print-table col.c-qty  {width:36px}
+  .print-table col.c-used {width:36px}
+  .print-table col.c-rem  {width:36px}
+  .print-table col.c-need {width:40px}
+  .print-table col.c-note {width:70px}
+
+  .p-used{color:#b91c1c;font-weight:700}
+  .p-rem-ok{color:#1a7a52;font-weight:700}
+  .p-rem-low{color:#b45309;font-weight:700}
+  .p-rem-out{color:#b91c1c;font-weight:700}
+  .p-need{background:#fef3c7;color:#b45309;padding:0 3px;border-radius:2px;font-weight:700}
+  .p-need-out{background:#fee2e2;color:#b91c1c;padding:0 3px;border-radius:2px;font-weight:700}
+
+  /* ช่องเซ็นชื่อ */
+  .print-footer{
+    margin-top:4px;
+    display:grid;grid-template-columns:1fr 1fr;gap:16px;
+    font-size:8px;
+  }
+  .sign-box{border:0.5px solid #bbb;border-radius:3px;padding:4px 8px;min-height:30px}
+  .sign-label{font-weight:700;margin-bottom:12px;font-size:8px}
+  .sign-line{border-top:0.5px solid #999;margin-top:2px;padding-top:2px;text-align:center;color:#555;font-size:7.5px}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-icon">⚡</div>
+    <div>
+      <div class="hdr-title">ตรวจนับอุปกรณ์ กฟส.วังจันทร์</div>
+      <div class="hdr-sub">บันทึกแล้วได้ PDF อัตโนมัติ</div>
+    </div>
+  </div>
+  <input type="date" id="today-date" class="hdr-date" onchange="curData={};renderCheck()">
+</div>
+
+<!-- Pages -->
+<!-- CHECK -->
+<div id="page-check" class="page active">
+  <div id="alert-area"></div>
+
+  <!-- Round -->
+  <div class="round-grid">
+    <button class="round-btn active" id="rs1" onclick="setRound(1)">
+      <span class="rb-icon">☀️</span>กลางวัน<br><small style="font-weight:400;font-size:11px">08.30–16.30</small>
+    </button>
+    <button class="round-btn" id="rs2" onclick="setRound(2)">
+      <span class="rb-icon">🌙</span>กลางคืน<br><small style="font-weight:400;font-size:11px">16.30–08.30</small>
+    </button>
+  </div>
+
+  <!-- Name selector -->
+  <div class="card">
+    <div class="card-body" style="padding-bottom:10px">
+      <div class="name-section">
+        <span class="name-label">👤 ผู้ส่งมอบ <span id="out-selected" style="color:var(--blue);font-size:11px"></span></span>
+        <div class="name-grid" id="name-out-grid"></div>
+      </div>
+      <div class="name-section" style="margin-bottom:0">
+        <span class="name-label">✅ ผู้รับมอบ <span id="in-selected" style="color:var(--green);font-size:11px"></span></span>
+        <div class="name-grid" id="name-in-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stat-row" id="stat-bar"></div>
+
+  <!-- Item list -->
+  <div class="item-list" id="item-list"></div>
+</div>
+
+<!-- SUMMARY -->
+<div id="page-summary" class="page"><div id="sum-content"></div></div>
+
+<!-- HISTORY -->
+<div id="page-history" class="page">
+  <div class="toolbar">
+    <button class="btn" onclick="exportCSV()">📊 ส่งออก CSV</button>
+    <button class="btn btn-danger" onclick="clearHistory()">🗑️ ล้างประวัติ</button>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<!-- ITEMS -->
+<div id="page-items" class="page">
+  <div class="toolbar">
+    <button class="btn btn-primary" onclick="openModal(null)">+ เพิ่มรายการ</button>
+  </div>
+  <div class="items-list" id="items-list"></div>
+</div>
+
+<!-- Save FAB -->
+<button class="save-fab" id="save-fab" onclick="saveCurrent(this)">💾 บันทึก + PDF</button>
+
+<!-- Bottom Tabs -->
+<div class="bottom-tabs">
+  <button class="btab active" onclick="swTab('check',this)"><span class="btab-icon">✅</span>ตรวจนับ</button>
+  <button class="btab" onclick="swTab('summary',this)"><span class="btab-icon">🛒</span>ต้องเบิก</button>
+  <button class="btab" onclick="swTab('history',this)"><span class="btab-icon">🕐</span>ประวัติ</button>
+  <button class="btab" onclick="swTab('items',this)"><span class="btab-icon">📋</span>อุปกรณ์</button>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">เพิ่มรายการ</div>
+    <div class="form-group"><label>ชื่ออุปกรณ์</label><input id="e-name" placeholder="ชื่ออุปกรณ์"></div>
+    <div class="form-row">
+      <div class="form-group"><label>หน่วย</label><input id="e-unit" placeholder="เช่น 5 เส้น"></div>
+      <div class="form-group"><label>ยอดเดิม</label><input id="e-qty" type="number" min="1" placeholder="0" inputmode="numeric"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-primary" onclick="saveEdit()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<!-- Print area -->
+<div id="print-area" style="display:none">
+  <div class="print-header">
+    <h2>แบบฟอร์มตรวจนับอุปกรณ์และเครื่องมือประจำวัน กฟส.วังจันทร์</h2>
+    <p id="pr-sub"></p>
+  </div>
+  <div class="print-meta">
+    <span>วันที่: <strong id="pr-date"></strong></span>
+    <span>รอบ: <strong id="pr-round"></strong></span>
+    <span>ผู้ส่งมอบ: <strong id="pr-out"></strong></span>
+    <span>ผู้รับมอบ: <strong id="pr-in"></strong></span>
+  </div>
+  <table class="print-table">
+    <colgroup>
+      <col class="c-no"><col class="c-name"><col class="c-unit">
+      <col class="c-qty"><col class="c-used"><col class="c-rem">
+      <col class="c-need"><col class="c-note">
+    </colgroup>
+    <thead><tr>
+      <th class="tn">ลำดับ</th>
+      <th class="tl">รายการอุปกรณ์</th>
+      <th>หน่วย</th>
+      <th>ยอดเดิม</th>
+      <th>ใช้ไป</th>
+      <th>คงเหลือ</th>
+      <th>ต้องเบิก</th>
+      <th class="tl">หมายเหตุ</th>
+    </tr></thead>
+    <tbody id="print-tbody"></tbody>
+  </table>
+  <div class="print-footer">
+    <div class="sign-box">
+      <div class="sign-label">ผู้ส่งมอบ</div>
+      <div class="sign-line" id="pr-sign-out">ลงชื่อ ................................................</div>
+    </div>
+    <div class="sign-box">
+      <div class="sign-label">ผู้รับมอบ</div>
+      <div class="sign-line" id="pr-sign-in">ลงชื่อ ................................................</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── รายชื่อพนักงาน ──
+var STAFF=['นิธิทัศน์ คำสิงหา','ทชากร จิตธรรมพงศ์','พุฒิกร คงเมือง','วรรณพฤฒิ ช่วยเนียม','เจนภพ ไหมทอง'];
+
+// ── ข้อมูลอุปกรณ์ ──
+var DEFAULT=[
+  {id:1,name:'ฟิวส์แรงสูง 3 A',unit:'5 เส้น',qty:5},{id:2,name:'ฟิวส์แรงสูง 6 A',unit:'5 เส้น',qty:5},
+  {id:3,name:'ฟิวส์แรงสูง 8 A',unit:'5 เส้น',qty:5},{id:4,name:'ฟิวส์แรงสูง 10 A',unit:'5 เส้น',qty:5},
+  {id:5,name:'ฟิวส์แรงสูง 15 A',unit:'5 เส้น',qty:5},{id:6,name:'ฟิวส์แรงสูง 20 A',unit:'5 เส้น',qty:5},
+  {id:7,name:'ฟิวส์แรงสูง 25 A',unit:'5 เส้น',qty:5},{id:8,name:'ฟิวส์แรงสูง 30 A',unit:'5 เส้น',qty:5},
+  {id:9,name:'ฟิวส์แรงสูง 40 A',unit:'5 เส้น',qty:5},{id:10,name:'ฟิวส์แรงสูง 50 A',unit:'3 เส้น',qty:3},
+  {id:11,name:'ฟิวส์แรงสูง 65 A',unit:'3 เส้น',qty:3},{id:12,name:'ฟิวส์แรงต่ำ 50 A',unit:'5 อัน',qty:5},
+  {id:13,name:'ฟิวส์แรงต่ำ 80 A',unit:'5 อัน',qty:5},{id:14,name:'ฟิวส์แรงต่ำ 100 A',unit:'5 อัน',qty:5},
+  {id:15,name:'ฟิวส์แรงต่ำ 160 A',unit:'3 อัน',qty:3},{id:16,name:'พีจี 2 สลัก 25-95 ต.มม.',unit:'3 อัน',qty:3},
+  {id:17,name:'เทปแรงต่ำ',unit:'3 ม้วน',qty:3},{id:18,name:'เทปแรงสูง',unit:'1 ม้วน',qty:1},
+  {id:19,name:'ดรอปเอาท์ 22 KV',unit:'1 ชุด',qty:1},{id:20,name:'แอลทีแรงต่ำ 500 V',unit:'1 ชุด',qty:1},
+  {id:21,name:'พีจี 3 สลัก 70-185 ต.มม.',unit:'1 อัน',qty:1},{id:22,name:'ฮอดไลน์แคลมป์ 35-185 ต.มม.',unit:'1 อัน',qty:1},
+  {id:24,name:'เบลแคลมป์ 35-70 ต.มม.',unit:'1 อัน',qty:1},{id:25,name:'เบลแคลมป์ 70-185 ต.มม.',unit:'1 อัน',qty:1},
+  {id:26,name:'หลอดต่อรับแรง 50 ต.มม.',unit:'1 หลอด',qty:1},{id:27,name:'หลอดต่อรับแรง 95 ต.มม.',unit:'1 หลอด',qty:1},
+  {id:28,name:'หลอดต่อรับแรง 185 ต.มม.',unit:'1 หลอด',qty:1},{id:29,name:'หลอดต่อไม่รับแรง 185 ต.มม.',unit:'1 หลอด',qty:1},
+  {id:30,name:'บรีฟอร์มขนาด 50 ต.มม.',unit:'1 อัน',qty:1},{id:31,name:'บรีฟอร์มขนาด 95 ต.มม.',unit:'1 อัน',qty:1},
+  {id:32,name:'สายฉนวนขนาด 50 ต.มม.',unit:'10 เมตร',qty:10},{id:33,name:'สายเปลือยแกนเหล็ก 50 ต.มม.',unit:'10 เมตร',qty:10},
+  {id:34,name:'ขาปีนเสา',unit:'2 ชุด',qty:2},{id:35,name:'ป้ายเตือนห้ามปลดสับสวิตช์',unit:'2 อัน',qty:2},
+  {id:36,name:'หางปลา 50 ต.มม.',unit:'3 อัน',qty:3},{id:37,name:'หางปลา 95 ต.มม.',unit:'1 อัน',qty:1},
+  {id:38,name:'หางปลา 185 ต.มม.',unit:'1 อัน',qty:1},{id:39,name:'ลูกถ้วยไลน์โพส',unit:'2 ลูก',qty:2},
+  {id:40,name:'ลูกถ้วยแขวน',unit:'4 ลูก',qty:4},{id:41,name:'ลูกรอกแรงต่ำ',unit:'2 ลูก',qty:2},
+  {id:42,name:'ไทวาย (ลวดกลม)',unit:'1 ก.ก.',qty:1},{id:43,name:'คลิปแอมป์',unit:'1 อัน',qty:1},
+  {id:44,name:'สปอร์ตไลท์ปลั๊กเสียบ (สีน้ำเงิน)',unit:'1 อัน',qty:1},{id:45,name:'สายไฟทองแดงอ่อน 10 เมตร',unit:'1 ชุด',qty:1},
+  {id:46,name:'เข็มขัดสายกันตก',unit:'2 ชุด',qty:2},{id:47,name:'ไม้ชักฟิวส์ 3 หอน',unit:'1 ชุด',qty:1},
+  {id:48,name:'แคลมป์สติกส์ (8 ฟุต +12 ฟุต)',unit:'2 อัน',qty:2},{id:49,name:'ชุดช็อตกราวด์',unit:'2 ชุด',qty:2},
+  {id:50,name:'โวลท์เทสแรงสูง',unit:'1 ชุด',qty:1},{id:51,name:'ถุงมือแรงสูง-แรงต่ำ (หนัง+ยาง)',unit:'2 ชุด',qty:2},
+  {id:52,name:'คัตเตอร์ปากนกแก้ว (สีฟ้า)',unit:'1 อัน',qty:1},{id:53,name:'คัตเตอร์ตัดสาย-ลวดเหล็ก (สีแดง)',unit:'1 อัน',qty:1},
+  {id:54,name:'ฮ้อยดึงสาย',unit:'2 ตัว',qty:2},{id:55,name:'คีมล็อคจับสายเล็ก-ใหญ่',unit:'2 ตัว',qty:2},
+  {id:56,name:'เชือกใหญ่',unit:'1 เส้น',qty:1},{id:57,name:'เชือกเล็กส่งของ',unit:'1 เส้น',qty:1},
+  {id:58,name:'รอกส่งของ-พร้อมเชือก (สีน้ำเงิน)',unit:'1 ชุด',qty:1},{id:59,name:'เลื่อยตัดเหล็ก',unit:'1 อัน',qty:1},
+  {id:60,name:'เลื่อยตัดไม้',unit:'1 อัน',qty:1},{id:61,name:'กรวยยางสีส้ม',unit:'20 อัน',qty:20},
+  {id:62,name:'มีดขอถางหญ้า',unit:'1 อัน',qty:1},{id:63,name:'ตะขอกระชากกิ่งไม้',unit:'1 อัน',qty:1},
+  {id:64,name:'ไฮโดรลิก (ธรรมดาสีเหลือง)',unit:'1 ตัว',qty:1},{id:65,name:'บันได Slide Fiber 2 ตอน',unit:'1 อัน',qty:1},
+  {id:66,name:'หัวไฟส่องงาน (สีเขียว)',unit:'3 อัน',qty:3},{id:67,name:'ค้อนปอนด์ใหญ่',unit:'1 อัน',qty:1},
+  {id:68,name:'เลื่อยไฟฟ้า',unit:'1 อัน',qty:1}
+];
+
+// ── State ──
+var DATA_VER='v2'; // เพิ่มเลขเมื่ออัปเดตรายการอุปกรณ์
+if(localStorage.getItem('gfs_ver')!==DATA_VER){localStorage.removeItem('gfs_items');localStorage.setItem('gfs_ver',DATA_VER);}
+var items=JSON.parse(localStorage.getItem('gfs_items')||'null')||DEFAULT.map(function(x){return Object.assign({},x);});
+var checks=JSON.parse(localStorage.getItem('gfs_checks')||'[]');
+var currentRound=1,curData={},editingId=null;
+var selectedOut='',selectedIn='';
+
+function persist(){localStorage.setItem('gfs_items',JSON.stringify(items));localStorage.setItem('gfs_checks',JSON.stringify(checks));}
+function todayStr(){return new Date().toISOString().split('T')[0];}
+function safeDate(){return(document.getElementById('today-date').value||todayStr()).replace(/-/g,'');}
+function rem(it,e){return Math.max(0,(it.qty||0)-(e.used||0));}
+function need(it,e){var r=rem(it,e);return(it.qty||0)>r?(it.qty||0)-r:0;}
+function st(it,e){if(!(it.qty||0))return'ok';var r=rem(it,e);return r===0?'out':r<it.qty?'low':'ok';}
+function getRK(){return(document.getElementById('today-date').value||todayStr())+'_r'+currentRound;}
+
+function getOrCreate(){
+  var k=getRK();
+  if(!curData[k]){
+    var saved=checks.find(function(c){return c.key===k;});
+    if(saved){
+      curData[k]=JSON.parse(JSON.stringify(saved));
+      // normalize keys
+      var nr={};Object.keys(curData[k].rows||{}).forEach(function(rk){nr[Number(rk)]=curData[k].rows[rk];});
+      curData[k].rows=nr;
+      selectedOut=curData[k].checkerOut||'';
+      selectedIn=curData[k].checkerIn||'';
+    } else {
+      curData[k]={key:k,date:document.getElementById('today-date').value||todayStr(),round:currentRound,checkerOut:'',checkerIn:'',rows:{}};
+    }
+  }
+  items.forEach(function(it){if(curData[k].rows[it.id]===undefined)curData[k].rows[it.id]={used:0,note:''};});
+  return curData[k];
+}
+
+// ── Name selector ──
+function renderNameButtons(){
+  var outGrid=document.getElementById('name-out-grid');
+  var inGrid=document.getElementById('name-in-grid');
+  outGrid.innerHTML=STAFF.map(function(name,i){
+    var shortName=name.split(' ')[0]; // ชื่อแรก
+    var cls='name-btn'+(selectedOut===name?' active-out':'');
+    return '<button class="'+cls+'" onclick="selectName(\'out\',\''+name+'\')">'+shortName+'</button>';
+  }).join('');
+  inGrid.innerHTML=STAFF.map(function(name,i){
+    var shortName=name.split(' ')[0];
+    var cls='name-btn'+(selectedIn===name?' active-in':'');
+    return '<button class="'+cls+'" onclick="selectName(\'in\',\''+name+'\')">'+shortName+'</button>';
+  }).join('');
+  document.getElementById('out-selected').textContent=selectedOut?'('+selectedOut+')':'';
+  document.getElementById('in-selected').textContent=selectedIn?'('+selectedIn+')':'';
+}
+
+function selectName(role,name){
+  if(role==='out'){
+    selectedOut=(selectedOut===name)?'':name; // toggle
+  } else {
+    selectedIn=(selectedIn===name)?'':name;
+  }
+  var d=getOrCreate();
+  d.checkerOut=selectedOut;
+  d.checkerIn=selectedIn;
+  renderNameButtons();
+}
+
+// ── Check page ──
+function renderCheck(){
+  var d=getOrCreate();
+  selectedOut=d.checkerOut||selectedOut;
+  selectedIn=d.checkerIn||selectedIn;
+  renderNameButtons();
+  var tu=0,tlo=0,tou=0,tnr=0;
+  var html=items.map(function(it){
+    var e=d.rows[it.id]||{used:0,note:''};
+    var r=rem(it,e),nd=need(it,e),s=st(it,e);
+    if(e.used>0)tu++;if(s==='low')tlo++;if(s==='out')tou++;if(nd>0)tnr++;
+    var cc=s==='out'?'ic-out':s==='low'?'ic-low':'';
+    var remCls=s==='out'?'rb-out':s==='low'?'rb-low':'rb-ok';
+    var ndHtml=nd>0?'<span class="'+(s==='out'?'need-tag-out':'need-tag')+'">เบิก +'+nd+'</span>':'';
+    return '<div class="item-card '+cc+'">'
+      +'<div>'
+        +'<div class="item-name">'+it.id+'. '+it.name+'</div>'
+        +'<div class="item-meta">'
+          +'<div class="item-stat"><span class="rem-badge '+remCls+'">คงเหลือ '+r+'/'+it.qty+'</span></div>'
+          +(e.used>0?'<div class="item-stat" style="color:#b91c1c">ใช้ <span>'+e.used+'</span></div>':'')
+          +ndHtml
+        +'</div>'
+        +'<div class="note-row"><input class="note-inp" id="note'+it.id+'" value="'+(e.note||'')+'" placeholder="หมายเหตุ..." onchange="setNote('+it.id+',this.value)"></div>'
+      +'</div>'
+      +'<div class="qty-ctrl">'
+        +'<button class="qty-btn plus" onclick="adj('+it.id+',1)">+</button>'
+        +'<div class="qty-display'+(e.used>0?' used':'')+ '" id="u'+it.id+'">'+e.used+'</div>'
+        +'<button class="qty-btn minus" onclick="adj('+it.id+',-1)">−</button>'
+      +'</div>'
+    +'</div>';
+  }).join('');
+  document.getElementById('item-list').innerHTML=html;
+  renderStatBar(tu,tlo,tou,tnr);
+  document.getElementById('alert-area').innerHTML=tou>0
+    ?'<div class="alert">⚠️ มี '+tou+' รายการหมดสต็อก — ดูแท็บสรุปต้องเบิก</div>':'';
+}
+
+function renderStatBar(tu,tlo,tou,tnr){
+  document.getElementById('stat-bar').innerHTML=
+    '<div class="stat-card"><div class="stat-lbl">รายการ</div><div class="stat-val">'+items.length+'</div></div>'
+   +'<div class="stat-card"><div class="stat-lbl">ใช้แล้ว</div><div class="stat-val sv-green">'+tu+'</div></div>'
+   +'<div class="stat-card"><div class="stat-lbl">ใกล้หมด</div><div class="stat-val sv-amber">'+tlo+'</div></div>'
+   +'<div class="stat-card"><div class="stat-lbl">ต้องเบิก</div><div class="stat-val '+(tnr?'sv-red':'')+'">'+tnr+'</div></div>';
+}
+
+function adj(id,delta){
+  var d=getOrCreate();if(!d.rows[id])d.rows[id]={used:0,note:''};
+  var it=items.find(function(x){return x.id===id;});
+  d.rows[id].used=Math.max(0,Math.min(it.qty||0,(d.rows[id].used||0)+delta));
+  var e=d.rows[id],r=rem(it,e),nd=need(it,e),s=st(it,e);
+  // update card
+  var uEl=document.getElementById('u'+id);
+  uEl.textContent=e.used;
+  uEl.className='qty-display'+(e.used>0?' used':'');
+  // re-render card inline (simpler than DOM surgery)
+  var cc=s==='out'?'ic-out':s==='low'?'ic-low':'';
+  var remCls=s==='out'?'rb-out':s==='low'?'rb-low':'rb-ok';
+  var ndHtml=nd>0?'<span class="'+(s==='out'?'need-tag-out':'need-tag')+'">เบิก +'+nd+'</span>':'';
+  var card=uEl.closest('.item-card');
+  card.className='item-card '+cc;
+  card.querySelector('.item-meta').innerHTML=
+    '<div class="item-stat"><span class="rem-badge '+remCls+'">คงเหลือ '+r+'/'+it.qty+'</span></div>'
+    +(e.used>0?'<div class="item-stat" style="color:#b91c1c">ใช้ <span>'+e.used+'</span></div>':'')
+    +ndHtml;
+  // update stats
+  var tu=0,tlo=0,tou=0,tnr=0;
+  items.forEach(function(i2){var e2=d.rows[i2.id]||{used:0};if(e2.used>0)tu++;var s2=st(i2,e2);if(s2==='low')tlo++;if(s2==='out')tou++;if(need(i2,e2)>0)tnr++;});
+  renderStatBar(tu,tlo,tou,tnr);
+  document.getElementById('alert-area').innerHTML=tou>0?'<div class="alert">⚠️ มี '+tou+' รายการหมดสต็อก — ดูแท็บสรุปต้องเบิก</div>':'';
+}
+
+function setNote(id,val){var d=getOrCreate();if(!d.rows[id])d.rows[id]={used:0,note:''};d.rows[id].note=val;}
+
+function setRound(r){
+  currentRound=r;
+  document.getElementById('rs1').className='round-btn'+(r===1?' active':'');
+  document.getElementById('rs2').className='round-btn'+(r===2?' active':'');
+  selectedOut='';selectedIn='';
+  curData={};renderCheck();
+}
+
+// ── Save + Print ──
+function saveCurrent(btn){
+  var d=getOrCreate();
+  d.checkerOut=selectedOut;
+  d.checkerIn=selectedIn;
+  d.savedAt=new Date().toISOString();
+  // sync note fields
+  items.forEach(function(it){
+    var el=document.getElementById('note'+it.id);
+    if(el&&d.rows[it.id])d.rows[it.id].note=el.value;
+  });
+  var copy=JSON.parse(JSON.stringify(d));
+  var idx=checks.findIndex(function(c){return c.key===copy.key;});
+  if(idx>=0)checks[idx]=copy;else checks.unshift(copy);
+  persist();
+  buildPrintArea(copy);
+  var orig=btn.innerHTML;
+  btn.innerHTML='✅ กำลังเปิด PDF...';
+  btn.style.cssText='background:#155e42;color:#fff;border-color:#155e42;position:fixed;bottom:calc(62px + var(--safe-bottom) + 12px);right:16px;border-radius:16px;padding:14px 20px;font-size:14px;font-weight:700;box-shadow:0 4px 16px rgba(26,122,82,.4);cursor:pointer;display:flex;align-items:center;gap:6px;z-index:99';
+  setTimeout(function(){
+    window.print();
+    btn.innerHTML=orig;
+    btn.style.cssText='';
+  },200);
+}
+
+function buildPrintArea(d){
+  var rndLabel=d.round===1?'รอบกลางวัน (08.30–16.30 น.)':'รอบกลางคืน (16.30–08.30 น.)';
+  var dt=new Date((d.date||todayStr())+'T00:00:00');
+  var thDate=dt.toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  document.getElementById('pr-date').textContent=thDate;
+  document.getElementById('pr-round').textContent=rndLabel;
+  document.getElementById('pr-out').textContent=d.checkerOut||'–';
+  document.getElementById('pr-in').textContent=d.checkerIn||'–';
+  document.getElementById('pr-sub').textContent='พิมพ์เมื่อ: '+new Date().toLocaleString('th-TH');
+  document.getElementById('pr-sign-out').textContent='ลงชื่อ ................................................ ('+(d.checkerOut||'...................')+')';
+  document.getElementById('pr-sign-in').textContent='ลงชื่อ ................................................ ('+(d.checkerIn||'...................')+')';
+  var nr={};Object.keys(d.rows||{}).forEach(function(k){nr[Number(k)]=d.rows[k];});
+  document.getElementById('print-tbody').innerHTML=items.map(function(it,i){
+    var e=nr[it.id]||{used:0,note:''};
+    var r=rem(it,e),nd=need(it,e),s=st(it,e);
+    var rc=s==='out'?'p-out':s==='low'?'p-low':'';
+    var remCls=s==='out'?'p-rem-out':s==='low'?'p-rem-low':'p-rem-ok';
+    var ndCell=nd>0?'<span class="'+(s==='out'?'p-need-out':'p-need')+'">+'+nd+'</span>':'–';
+    return '<tr class="'+rc+'"><td class="tn">'+(i+1)+'</td><td>'+it.name+'</td><td class="tc">'+it.unit+'</td>'
+      +'<td class="tc">'+it.qty+'</td>'
+      +'<td class="tc">'+(e.used>0?'<span class="p-used">'+e.used+'</span>':'0')+'</td>'
+      +'<td class="tc"><span class="'+remCls+'">'+r+'</span></td>'
+      +'<td class="tc">'+ndCell+'</td>'
+      +'<td>'+(e.note||'')+'</td></tr>';
+  }).join('');
+}
+
+// ── Summary ──
+function renderSummary(){
+  var d=getOrCreate();
+  var nr={};Object.keys(d.rows||{}).forEach(function(k){nr[Number(k)]=d.rows[k];});
+  var nl=items.filter(function(it){return need(it,nr[it.id]||{used:0})>0;});
+  var ol=nl.filter(function(it){return st(it,nr[it.id]||{used:0})==='out';});
+  var ll=nl.filter(function(it){return st(it,nr[it.id]||{used:0})==='low';});
+  if(!nl.length){
+    document.getElementById('sum-content').innerHTML='<div class="empty"><div class="empty-icon">✅</div>ยังไม่มีรายการที่ต้องเบิก<br><small>กรอกยอดที่ใช้ในแท็บตรวจนับก่อน</small></div>';
+    return;
+  }
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px">'
+    +'<div><div style="font-size:14px;font-weight:700">สรุปต้องเบิกคลัง</div>'
+    +'<div style="font-size:11px;color:#9aa0a6">'+(d.date)+' • '+(currentRound===1?'รอบกลางวัน':'รอบกลางคืน')+'</div></div>'
+    +'<button class="btn btn-sm" onclick="exportSumCSV()">📊 CSV</button></div>'
+    +'<div class="stat-row">'
+    +'<div class="stat-card"><div class="stat-lbl">ต้องเบิก</div><div class="stat-val sv-amber">'+nl.length+'</div></div>'
+    +'<div class="stat-card"><div class="stat-lbl">หมดสต็อก</div><div class="stat-val '+(ol.length?'sv-red':'')+'">'+ol.length+'</div></div>'
+    +'<div class="stat-card"><div class="stat-lbl">ใกล้หมด</div><div class="stat-val sv-amber">'+ll.length+'</div></div>'
+    +'<div class="stat-card"><div class="stat-lbl">รายการทั้งหมด</div><div class="stat-val">'+items.length+'</div></div>'
+    +'</div>';
+  if(ol.length){
+    h+='<div class="sum-card"><div class="sum-title" style="color:#b91c1c">⛔ หมดสต็อก ('+ol.length+' รายการ)</div>';
+    ol.forEach(function(it){var e=nr[it.id]||{used:0};h+='<div class="sum-item"><span class="sum-name">'+it.id+'. '+it.name+'</span><div class="sum-detail"><span class="sum-orig">ยอดเดิม '+it.qty+' '+it.unit+'</span><span class="sum-used">ใช้ '+e.used+'</span><span class="sum-need need-out">เบิก +'+need(it,e)+'</span></div></div>';});
+    h+='</div>';
+  }
+  if(ll.length){
+    h+='<div class="sum-card"><div class="sum-title" style="color:#b45309">⚠️ ใกล้หมด ('+ll.length+' รายการ)</div>';
+    ll.forEach(function(it){var e=nr[it.id]||{used:0};h+='<div class="sum-item"><span class="sum-name">'+it.id+'. '+it.name+'</span><div class="sum-detail"><span class="sum-orig">ยอดเดิม '+it.qty+' '+it.unit+'</span><span class="sum-used">ใช้ '+e.used+' คงเหลือ '+rem(it,e)+'</span><span class="sum-need need-low">เบิก +'+need(it,e)+'</span></div></div>';});
+    h+='</div>';
+  }
+  document.getElementById('sum-content').innerHTML=h;
+}
+
+// ── History ──
+function renderHistory(){
+  var el=document.getElementById('hist-list');
+  if(!checks.length){el.innerHTML='<div class="empty"><div class="empty-icon">🕐</div>ยังไม่มีประวัติ</div>';return;}
+  el.innerHTML=checks.map(function(c){
+    var cr={};Object.keys(c.rows||{}).forEach(function(k){cr[Number(k)]=c.rows[k];});
+    var uc=Object.values(cr).filter(function(x){return x.used>0;}).length;
+    var nc=items.filter(function(it){return need(it,cr[it.id]||{used:0})>0;}).length;
+    var oc=items.filter(function(it){return st(it,cr[it.id]||{used:0})==='out';}).length;
+    return '<div class="hist-card">'
+      +'<div class="hist-head"><div><div class="hist-date">'+c.date+'</div>'
+      +'<div class="hist-ck">ส่งมอบ: '+(c.checkerOut||'–')+' → รับมอบ: '+(c.checkerIn||'–')+'</div></div>'
+      +'<span class="'+(c.round===1?'rb-day':'rb-night')+'">'+(c.round===1?'รอบกลางวัน':'รอบกลางคืน')+'</span></div>'
+      +'<div class="hist-stats">'
+      +'<div class="hs"><div class="hs-num">'+uc+'</div><div class="hs-lbl">รายการใช้</div></div>'
+      +'<div class="hs"><div class="hs-num" style="'+(nc?'color:#b45309':'')+'">'+nc+'</div><div class="hs-lbl">ต้องเบิก</div></div>'
+      +'<div class="hs"><div class="hs-num" style="'+(oc?'color:#b91c1c':'')+'">'+oc+'</div><div class="hs-lbl">หมดสต็อก</div></div>'
+      +'</div>'
+      +'<div class="hist-actions">'
+      +'<button class="btn btn-sm" onclick="reprintCheck(\''+c.key+'\')">🖨️ พิมพ์ใหม่</button>'
+      +'<button class="btn btn-sm btn-danger" onclick="deleteCheck(\''+c.key+'\')">ลบ</button>'
+      +'</div></div>';
+  }).join('');
+}
+
+function reprintCheck(key){var c=checks.find(function(x){return x.key===key;});if(!c)return;buildPrintArea(c);setTimeout(function(){window.print();},200);}
+function deleteCheck(key){if(!confirm('ยืนยันลบรายการนี้?'))return;checks=checks.filter(function(c){return c.key!==key;});persist();renderHistory();}
+function clearHistory(){if(!confirm('ยืนยันล้างประวัติทั้งหมด?'))return;checks=[];curData={};persist();renderHistory();}
+
+// ── Items ──
+function renderItemsList(){
+  var el=document.getElementById('items-list');
+  el.innerHTML=items.map(function(it,i){
+    return '<div class="items-row">'
+      +'<div class="items-num">'+(i+1)+'</div>'
+      +'<div class="items-info"><div class="items-name">'+it.name+'</div><div class="items-sub">'+it.unit+' • ยอดเดิม '+it.qty+'</div></div>'
+      +'<div class="items-actions">'
+      +'<button class="btn btn-sm" onclick="openModal('+it.id+')" style="color:var(--green)">✏️</button>'
+      +'<button class="btn btn-sm btn-danger" onclick="removeItem('+it.id+')">🗑️</button>'
+      +'</div></div>';
+  }).join('');
+}
+
+function openModal(id){
+  var it=id?items.find(function(x){return x.id===id;}):null;
+  editingId=id||null;
+  document.getElementById('modal-title').textContent=id?'แก้ไขรายการ':'เพิ่มรายการ';
+  document.getElementById('e-name').value=it?it.name:'';
+  document.getElementById('e-unit').value=it?it.unit:'';
+  document.getElementById('e-qty').value=it?it.qty:'';
+  document.getElementById('edit-modal').classList.add('open');
+  setTimeout(function(){document.getElementById('e-name').focus();},300);
+}
+function closeModal(){document.getElementById('edit-modal').classList.remove('open');editingId=null;}
+function saveEdit(){
+  var name=document.getElementById('e-name').value.trim();
+  var unit=document.getElementById('e-unit').value.trim()||'1 อัน';
+  var qty=parseInt(document.getElementById('e-qty').value)||1;
+  if(!name){document.getElementById('e-name').focus();return;}
+  if(editingId){var it=items.find(function(x){return x.id===editingId;});if(it){it.name=name;it.unit=unit;it.qty=qty;}}
+  else{var mx=items.reduce(function(m,x){return Math.max(m,x.id);},0);items.push({id:mx+1,name:name,unit:unit,qty:qty});}
+  persist();closeModal();renderItemsList();
+}
+function removeItem(id){if(!confirm('ยืนยันลบ?'))return;items=items.filter(function(x){return x.id!==id;});persist();renderItemsList();}
+document.getElementById('edit-modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// ── Tab switch ──
+function swTab(name,el){
+  document.querySelectorAll('.btab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  el.classList.add('active');
+  document.getElementById('page-'+name).classList.add('active');
+  var fab=document.getElementById('save-fab');
+  fab.style.display=name==='check'?'':'none';
+  if(name==='check')renderCheck();
+  if(name==='summary')renderSummary();
+  if(name==='history')renderHistory();
+  if(name==='items')renderItemsList();
+}
+
+// ── CSV ──
+function dlCSV(rows,fn){
+  var csv='\uFEFF'+rows.map(function(r){return r.map(function(c){return'"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=fn;a.click();
+}
+function exportCSV(){
+  if(!checks.length){alert('ยังไม่มีข้อมูล');return;}
+  var rows=[['วันที่','รอบ','ผู้ส่งมอบ','ผู้รับมอบ','รหัส','ชื่ออุปกรณ์','หน่วย','ยอดเดิม','ใช้ไป','คงเหลือ','ต้องเบิก','สถานะ']];
+  checks.forEach(function(c){var cr={};Object.keys(c.rows||{}).forEach(function(k){cr[Number(k)]=c.rows[k];});items.forEach(function(it){var e=cr[it.id]||{used:0};var s={ok:'ปกติ',low:'ใกล้หมด',out:'หมดสต็อก'}[st(it,e)];rows.push([c.date,c.round===1?'กลางวัน':'กลางคืน',c.checkerOut||'',c.checkerIn||'',it.id,it.name,it.unit,it.qty,e.used,rem(it,e),need(it,e),s]);});});
+  dlCSV(rows,'gfs_all.csv');
+}
+function exportSumCSV(){
+  var d=getOrCreate();var nr={};Object.keys(d.rows||{}).forEach(function(k){nr[Number(k)]=d.rows[k];});
+  var rows=[['ลำดับ','ชื่ออุปกรณ์','หน่วย','ยอดเดิม','ใช้ไป','คงเหลือ','ต้องเบิก','สถานะ']];
+  items.forEach(function(it){var e=nr[it.id]||{used:0};var nd=need(it,e);if(nd>0){var s={ok:'ปกติ',low:'ใกล้หมด',out:'หมดสต็อก'}[st(it,e)];rows.push([it.id,it.name,it.unit,it.qty,e.used,rem(it,e),nd,s]);}});
+  dlCSV(rows,'restock_'+safeDate()+'_r'+currentRound+'.csv');
+}
+
+// ── Init ──
+document.getElementById('today-date').value=todayStr();
+renderCheck();
+</script>
+</body>
+</html>
